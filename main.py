@@ -8,6 +8,8 @@ from dotenv import load_dotenv
 from player import ICONS_DIR, MAX_ICON_BYTES, Player
 
 MAX_SETTINGS_BODY = MAX_ICON_BYTES + 16 * 1024  # Allow for form fields and multipart headers.
+ACTION_EDIT = "edit"
+ACTION_REMOVE = "remove"
 
 load_dotenv()
 mplayer = Player()
@@ -39,6 +41,8 @@ def render_settings(add=False, edit_id=None, error="", **fields):
         edit_id=edit_id,
         error=error,
         fields=fields,
+        action_edit=ACTION_EDIT,
+        action_remove=ACTION_REMOVE,
     )
 
 
@@ -102,9 +106,9 @@ def change_station(station_id):
     clear_icon = request.forms.get("clear_icon") == "1"
     upload = request.files.get("image")
     try:
-        if action == "remove":
+        if action == ACTION_REMOVE:
             mplayer.remove_station(station_id, name)
-        elif action == "edit":
+        elif action == ACTION_EDIT:
             mplayer.edit_station(
                 station_id, name, url, icon_url,
                 upload.file if upload and upload.raw_filename else None,
@@ -127,7 +131,7 @@ def change_station(station_id):
     ):
         return render_settings(error=error)
     fields = {}
-    if action == "edit":
+    if action == ACTION_EDIT:
         fields.update(url=url, icon_url=icon_url, clear_icon=clear_icon)
     return render_settings(edit_id=str(station_id), error=error, **fields)
 

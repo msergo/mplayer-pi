@@ -54,7 +54,7 @@
                     % if editing:
                         <div class="settings-edit">
                             <form id="edit-station" method="post" action="/settings/{{station['id']}}" enctype="multipart/form-data">
-                                <input type="hidden" name="action" value="edit">
+                                <input type="hidden" name="action" value="{{action_edit}}">
                                 <input type="hidden" name="name" value="{{station['name']}}">
                                 <label for="url">Stream URL</label>
                                 <input type="url" id="url" name="url" value="{{fields.get('url', station['url'])}}" required>
@@ -70,7 +70,7 @@
                                 <button type="submit" form="edit-station">Save changes</button>
                                 <form method="post" action="/settings/{{station['id']}}" data-name="{{station['name']}}"
                                     onsubmit="return confirm('Remove ' + this.dataset.name + '?')">
-                                    <input type="hidden" name="action" value="remove">
+                                    <input type="hidden" name="action" value="{{action_remove}}">
                                     <input type="hidden" name="name" value="{{station['name']}}">
                                     <button class="settings-remove" type="submit">Remove station</button>
                                 </form>
