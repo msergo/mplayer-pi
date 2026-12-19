@@ -21,7 +21,7 @@ body {
     margin-top: 1rem;
 }
 
-.settings-card input {
+.settings-card input:not([type="checkbox"]) {
     box-sizing: border-box;
     width: 100%;
     padding: .65rem;
@@ -41,6 +41,53 @@ body {
     font: inherit;
     font-weight: bold;
     cursor: pointer;
+}
+
+.settings-row, .settings-station-title, .settings-actions {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.settings-row {
+    justify-content: space-between;
+}
+
+.settings-station {
+    padding: .75rem 0;
+    border-top: 1px solid #c5ccd7;
+}
+
+.settings-station-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.settings-station-title img {
+    object-fit: cover;
+    border-radius: .25rem;
+}
+
+.settings-edit {
+    margin-top: .75rem;
+    padding: .75rem;
+    background: #e9f4f9;
+    border-radius: .5rem;
+}
+
+.settings-edit label:first-of-type {
+    margin-top: 0;
+}
+
+.settings-actions {
+    flex-wrap: wrap;
+    column-gap: .5rem;
+    row-gap: 0;
+}
+
+.settings-card .settings-remove {
+    background: transparent;
+    color: #8d1b1b;
 }
 
 .settings-error {
