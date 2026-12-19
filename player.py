@@ -39,15 +39,18 @@ def download_icon(url):
             data = response.read(MAX_ICON_BYTES + 1)
     except (OSError, HTTPException) as exc:
         raise ValueError("Could not download the icon. Check the link or leave it blank.") from exc
+    return data
 
+
+def icon_extension(data):
     if len(data) > MAX_ICON_BYTES:
         raise ValueError("The icon must be 1 MB or smaller.")
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
-        return data, ".png"
+        return ".png"
     if data.startswith(b"\xff\xd8\xff"):
-        return data, ".jpg"
+        return ".jpg"
     if data.startswith(b"RIFF") and data[8:12] == b"WEBP":
-        return data, ".webp"
+        return ".webp"
     raise ValueError("Use a direct link to a PNG, JPEG or WebP image.")
 
 
@@ -83,19 +86,54 @@ class Player:
             "id": max((station["id"] for station in stations), default=-1) + 1,
             "icon": "",
         }
+        stations.append(station)
+        image = download_icon(icon_url) if icon_url else None
+        self._save_stations(config, station, image)
+
+    def edit_station(self, station_id, name, url, icon_url, upload, clear_icon):
+        config, station = self._find_station_for_write(station_id, name)
+        url, icon_url = url.strip(), icon_url.strip()
+        validate_web_url(url, "Stream URL")
+        if any(other is not station and other["url"] == url for other in config["stations"]):
+            raise ValueError("A station with that stream URL already exists.")
+        if sum((bool(icon_url), upload is not None, clear_icon)) > 1:
+            raise ValueError("Choose one image action: upload, paste a URL, or clear.")
+
+        image = upload.read(MAX_ICON_BYTES + 1) if upload is not None else None
+        if icon_url:
+            image = download_icon(icon_url)
+        if clear_icon:
+            station["icon"] = ""
+        station["url"] = url
+        self._save_stations(config, station, image)
+
+    def remove_station(self, station_id, name):
+        config, station = self._find_station_for_write(station_id, name)
+        config["stations"].remove(station)
+        self._save_stations(config)
+        if station["name"] == self.get_active_station():
+            self.stop()
+
+    def _find_station_for_write(self, station_id, name):
+        config = json.loads(STATIONS_PATH.read_text(encoding="utf-8"))
+        for station in config["stations"]:
+            if station["id"] == station_id and station["name"] == name:
+                return config, station
+        raise ValueError("This station has changed or was removed. Reopen it from the list.")
+
+    def _save_stations(self, config, station=None, image=None):
         icon_path = None
         temp_path = None
         try:
-            if icon_url:
-                data, extension = download_icon(icon_url)
+            if image is not None:
+                extension = icon_extension(image)
                 ICONS_DIR.mkdir(exist_ok=True)
                 destination = ICONS_DIR / f"{uuid4().hex}{extension}"
                 with destination.open("xb") as icon_file:
                     icon_path = destination
-                    icon_file.write(data)
+                    icon_file.write(image)
                 station["icon"] = f"/station-icons/{icon_path.name}"
 
-            stations.append(station)
             with NamedTemporaryFile(
                 mode="w", encoding="utf-8", dir=STATIONS_PATH.parent, delete=False
             ) as config_file:
@@ -111,7 +149,7 @@ class Player:
             if temp_path is not None:
                 temp_path.unlink(missing_ok=True)
 
-        self._stations = stations
+        self._stations = config["stations"]
 
     def get_active_station(self):
         return self._now_playing
@@ -149,7 +187,10 @@ class Player:
 
     def stop(self):
         if self.pid:
-            os.kill(self.pid, 9)  # 9 = SIGKILL
+            try:
+                os.kill(self.pid, 9)  # 9 = SIGKILL
+            except ProcessLookupError:
+                pass
         self.pid = None
         self._now_playing = "nothing..."
 
