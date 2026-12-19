@@ -2,6 +2,58 @@ body {
     background-color: lightblue;
 }
 
+.settings-page {
+    font: 1rem system-ui, sans-serif;
+    color: #122347;
+    padding: 1rem;
+}
+
+.settings-card {
+    max-width: 32rem;
+    margin: 1rem auto;
+    padding: 1.25rem;
+    border-radius: .75rem;
+    background: white;
+}
+
+.settings-card label {
+    display: block;
+    margin-top: 1rem;
+}
+
+.settings-card input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: .65rem;
+    margin-top: .25rem;
+    border: 1px solid #8791a3;
+    border-radius: .35rem;
+    font: inherit;
+}
+
+.settings-card button {
+    margin-top: 1rem;
+    padding: .65rem 1rem;
+    border: 0;
+    border-radius: .35rem;
+    background: #122347;
+    color: white;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.settings-error {
+    color: #8d1b1b;
+}
+
+.station-name {
+    padding: .75rem;
+    border-radius: .5rem;
+    background: white;
+    overflow-wrap: anywhere;
+}
+
 .station-item {
     display: flex;
     justify-content: center;
